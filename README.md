@@ -36,12 +36,17 @@ sql/
   02_checkout_dropoff.sql   Q5-Q9: funnel by device, week, country, source, cart size
 data/                       CSV exports of each query result (q1 ... q9)
 analysis/stall_rates.py     Recomputes every rate and interval from the CSVs
+docs/ab_test_plan.md        Follow-up experiment design
 ```
 
 ## Reproduce it
 
 1. Open the [BigQuery console](https://console.cloud.google.com/bigquery) (the free Sandbox works) and run the queries in `sql/`.
 2. Or skip that and use the saved exports: `python analysis/stall_rates.py` (Python 3, standard library only).
+
+## Proposed A/B test
+
+To test whether surprise shipping costs cause the stall, I designed an experiment that shows estimated shipping in the cart. It needs about 5,900 cart users (roughly 7 weeks at this store's traffic) to detect a 10% lift in cart-to-purchase conversion. See the full plan, with metrics, sample size and decision rules, in [docs/ab_test_plan.md](docs/ab_test_plan.md).
 
 ## Next questions
 
