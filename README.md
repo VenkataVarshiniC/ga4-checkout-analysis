@@ -2,7 +2,7 @@
 
 A SQL data study of three months of Google Merchandise Store analytics (Nov 2020 to Jan 2021), using Google's public GA4 sample dataset in BigQuery.
 
-**Interactive write-up and charts:** [link to the study page]
+**Interactive write-up and charts:** [Why shoppers stall at checkout](https://claude.ai/artifact/BoBZyxpJ2idSZvM71zAaaC)
 
 ## Key findings
 
