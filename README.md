@@ -4,7 +4,7 @@
 
 A SQL data study of three months of Google Merchandise Store analytics (Nov 2020 to Jan 2021), using Google's public GA4 sample dataset in BigQuery.
 
-**Interactive write-up and charts:** [Why shoppers stall at checkout](https://claude.ai/artifact/BoBZyxpJ2idSZvM71zAaaC)
+**Interactive write-up and charts:** [Why shoppers stall at checkout](https://venkatavarshinic.github.io/ga4-checkout-analysis/) (source: [docs/index.html](docs/index.html))
 
 ## Key findings
 
@@ -36,6 +36,7 @@ sql/
   02_checkout_dropoff.sql   Q5-Q9: funnel by device, week, country, source, cart size
 data/                       CSV exports of each query result (q1 ... q9)
 analysis/stall_rates.py     Recomputes every rate and interval from the CSVs
+docs/index.html             Interactive write-up page (GitHub Pages)
 docs/ab_test_plan.md        Follow-up experiment design
 ```
 
