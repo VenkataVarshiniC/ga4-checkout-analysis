@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why do shoppers stall at checkout? · GA4 checkout study</title>
+<meta name="description" content="A SQL data study of checkout drop-off in the Google Merchandise Store GA4 sample, by Venkata Varshini Chilukamarri.">
+<style>
+:root{--bg:#faf9f5;--panel:#ffffff;--fg:#1f1e1d;--muted:#6b6a66;--line:#e5e3dc;--grid:#ecebe6;--axis:#b9b7af;--ref:#8a8880;--accent:#2f6fb5;
+--serif:Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1b19;--panel:#262523;--fg:#ecebe6;--muted:#a3a199;--line:#3a3935;--grid:#33322f;--axis:#5a5953;--ref:#8a8880;--accent:#6aa5e8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px}
+.cs-page{max-width:860px;margin:0 auto;padding:40px 20px 60px}
+.cs-title{font-family:var(--serif);font-weight:400;font-size:2.1rem;margin:0 0 6px}
+.cs-byline{color:var(--muted);font-size:.85rem;margin:0 0 28px}
+.cs-byline a{color:inherit}
+.cs-lede{font-size:1.2rem;line-height:1.45;margin:0 0 32px}
+.cs-lede b{font-family:var(--serif);font-weight:400;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.cs-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;margin:0 0 32px}
+.cs-card h2{font-size:1.15rem;font-weight:600;margin:0 0 10px}
+.cs-card p,.cs-card li{line-height:1.55}
+.cs-num{font-variant-numeric:tabular-nums;font-weight:600}
+.cs-chart{position:relative;min-height:120px;margin-top:16px}
+.cs-chart svg{display:block;width:100%;overflow:visible}
+.cs-chart text{fill:var(--muted);font-size:12px;font-family:var(--sans)}
+.cs-chart .tick line{stroke:var(--grid)}
+.cs-chart .domain{stroke:var(--axis)}
+.cs-cap{color:var(--muted);font-size:.85rem;margin:10px 0 0}
+.cs-tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:8px;padding:6px 10px;font-size:12px;white-space:nowrap;z-index:2}
+.cs-traps{padding-left:1.2em;margin:0}
+.cs-traps li{margin-bottom:10px}
+.cs-sub{font-size:1rem;font-weight:600;margin:24px 0 0}
+.cs-page details{margin-bottom:32px}
+.cs-page summary{cursor:pointer;font-weight:600}
+.cs-foot{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:16px}
+.cs-foot a,.cs-page a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main class="cs-page">
+  <h1 class="cs-title" id="top">Why do shoppers stall at checkout?</h1>
+  <p class="cs-byline">A data study of the Google Merchandise Store, Nov 2020 to Jan 2021 · Analysis by Venkata Varshini Chilukamarri · Data: Google's public GA4 sample in BigQuery · <a href="https://github.com/VenkataVarshiniC/ga4-checkout-analysis">SQL and data on GitHub</a></p>
+
+  <p class="cs-lede" id="headline"><b data-calc="overall">—</b>% of shoppers who started checkout and reached the shipping step never entered payment details. That gap did not depend on device or country, but it shrank sharply over time, and several fields in the data would have misled a quick analysis.</p>
+
+  <section class="cs-card" id="finding-time">
+    <h2>1. The stall rate fell by more than half in six weeks, then held</h2>
+    <p>In the week of 2 November, <span class="cs-num"><span data-val="weekly|stall|week=2020-11-02">—</span>%</span> of shoppers at the shipping step left before payment. By the week of 14 December it was <span class="cs-num"><span data-val="weekly|stall|week=2020-12-14">—</span>%</span>, and it stayed near that level through January. I expected the opposite: that holiday shipping deadlines would make people quit at the shipping step. The data rejects that idea.</p>
+    <p>Because the low rate continued well after the holidays, a seasonal effect alone is a weak explanation. A change to the checkout page, or to how the step was tracked, around early December fits better. This data cannot tell those two apart, and the next step would be to check the store's release and tracking-change log for that period.</p>
+    <div class="cs-chart" id="weekly-chart"></div>
+    <p class="cs-cap">Share of shoppers who reached shipping but not payment, by week, with 95% Wilson intervals. The partial first week (1 November only) is left out.</p>
+  </section>
+
+  <section class="cs-card" id="finding-segments">
+    <h2>2. It is not the device and not the country</h2>
+    <p>Desktop (<span class="cs-num"><span data-val="device|stall|label=desktop">—</span>%</span>) and mobile (<span class="cs-num"><span data-val="device|stall|label=mobile">—</span>%</span>) stall at almost the same rate, and their intervals overlap. The top countries mostly fall between 35% and 45%. Italy and China look higher, but with fewer than 160 shoppers each their intervals are wide, so I would not call them different. The problem looks like the checkout step itself, not who is using it.</p>
+    <h3 class="cs-sub">By device</h3>
+    <div class="cs-chart" id="device-chart"></div>
+    <h3 class="cs-sub">By country (top 15 by checkouts)</h3>
+    <div class="cs-chart" id="country-chart"></div>
+    <p class="cs-cap">Stall rate with 95% Wilson intervals. The dashed line is the overall rate.</p>
+  </section>
+
+  <section class="cs-card" id="finding-traps">
+    <h2>3. Four traps in the data that would mislead a quick analysis</h2>
+    <ol class="cs-traps">
+      <li><b>The shipping event fires automatically.</b> <span class="cs-num" data-val="q1|users|event_name=begin_checkout">—</span> users began checkout and <span class="cs-num" data-val="q1|users|event_name=add_shipping_info">—</span> added shipping info. A near one-to-one match means "added shipping" is logged when checkout opens, so the real drop is on the checkout page, before payment.</li>
+      <li><b>The coupon field is empty.</b> All <span class="cs-num" data-val="q2|transactions|coupon_status=no / unknown coupon">—</span> orders show no coupon. My first question, whether coupons change order value, could not be answered, so I changed the study's question rather than report a false zero.</li>
+      <li><b>Cart value is missing.</b> Item prices at the shipping step are blank in this sample, so cart size could not be tested as a cause.</li>
+      <li><b>One traffic segment looks too good.</b> Shoppers whose source reads "(data deleted)" stall only <span class="cs-num"><span data-val="medium|stall|label=(data deleted)">—</span>%</span> of the time, against <span class="cs-num"><span data-val="medium|stall|label=organic">—</span>%</span> for organic search. This label most likely comes from privacy deletion, which may remove some users more than others. It is a tracking artifact, not a channel to invest in.</li>
+    </ol>
+    <h3 class="cs-sub">Stall rate by traffic source</h3>
+    <div class="cs-chart" id="medium-chart"></div>
+    <p class="cs-cap">Stall rate with 95% Wilson intervals. The dashed line is the overall rate.</p>
+  </section>
+
+  <section class="cs-card" id="ab-test">
+    <h2>Proposed A/B test: show the shipping cost in the cart</h2>
+    <p>If a surprise shipping cost is what stops people, showing an estimated cost earlier should reduce the stall. The test splits cart users 50/50 by user ID. Group A sees today's cart, and group B sees "Estimated shipping: $X" in the cart, before checkout.</p>
+    <ul>
+      <li><b>Primary metric:</b> cart-to-purchase conversion, currently <span class="cs-num"><span data-val="ab|baseline|plan=main">—</span>%</span> of users who add to cart.</li>
+      <li><b>Guardrails:</b> add-to-cart rate among item viewers (<span class="cs-num"><span data-val="ab|cart_rate|plan=main">—</span>%</span>), in case early costs scare people off, and average order value.</li>
+      <li><b>Size:</b> to detect a 10% relative lift, to <span class="cs-num"><span data-val="ab|target|plan=main">—</span>%</span>, at 95% confidence and 80% power, the test needs <span class="cs-num" data-val="ab|per_arm|plan=main">—</span> users per group. At about <span class="cs-num" data-val="ab|per_week|plan=main">—</span> cart users a week, that is <span class="cs-num"><span data-val="ab|weeks|plan=main">—</span> weeks</span>, run as 7 full weeks outside the holiday season.</li>
+      <li><b>Reading it:</b> check the 50/50 split first, then the guardrails, then the confidence interval on the lift. No stopping early.</li>
+      <li><b>Follow-up:</b> show one verified, working promo code at the shipping step, the kind a tool like SimplyCodes checks, and measure shipping-to-payment conversion.</li>
+    </ul>
+    <p>Full plan: <a href="https://github.com/VenkataVarshiniC/ga4-checkout-analysis/blob/main/docs/ab_test_plan.md">docs/ab_test_plan.md</a></p>
+  </section>
+
+  <section class="cs-card" id="next">
+    <h2>What I would do next with first-party data</h2>
+    <ul>
+      <li>Line up the weekly stall rate against the site's release notes and tag-manager changes to see whether the December drop was a real improvement or a tracking change.</li>
+      <li>Split the checkout page into its form steps to find the exact field where people leave.</li>
+      <li>With real cart and coupon data, test whether shipping cost or a missing discount code drives the stall.</li>
+    </ul>
+  </section>
+
+  <details id="methods">
+    <summary>Method and definitions</summary>
+    <div>
+      <p><b>Data.</b> bigquery-public-data.ga4_obfuscated_sample_ecommerce, 1 November 2020 to 31 January 2021. Google obfuscates this sample, so some fields hold placeholders and totals may not be fully consistent.</p>
+      <p><b>Stall rate.</b> Of the unique users who logged add_shipping_info, the share who never logged add_payment_info in the same group (device, country, source or week). Users are counted once per group, so a user who started in one week and paid in the next counts as a stall in the first week.</p>
+      <p><b>Intervals.</b> 95% Wilson score intervals on the share who reached payment, flipped to the stall rate.</p>
+      <p><b>Queries.</b> Nine SQL queries in BigQuery: event counts, coupon coverage, the funnel by device, by week, by country and by traffic source, and cart value at the shipping step. The full SQL, data exports and a script that recomputes every number are in the <a href="https://github.com/VenkataVarshiniC/ga4-checkout-analysis">GitHub repository</a>.</p>
+    </div>
+  </details>
+
+  <p class="cs-foot">Every number on this page is computed in your browser from the query exports in the repository's <code>data/</code> folder, which are embedded in this page. · <a href="https://www.linkedin.com/in/venkata-varshini-chilukamarri-62b1782b7/">LinkedIn</a></p>
+</main>
+
+<!-- Query exports, copied verbatim from data/*.csv -->
+<script type="text/csv" id="q1">
+event_name,events,users
+page_view,1350428,269792
+user_engagement,1058721,213004
+scroll,493072,138098
+view_item,386068,61252
+session_start,354970,267116
+first_visit,257462,257314
+view_promotion,190104,102443
+add_to_cart,58543,12545
+begin_checkout,38757,9715
+select_item,31007,13180
+view_search_results,26172,14449
+add_shipping_info,19722,9714
+add_payment_info,13899,5751
+select_promotion,9450,8164
+purchase,5692,4419
+click,1446,1010
+view_item_list,71,44
+</script>
+<script type="text/csv" id="q2">
+coupon_status,purchased_items,transactions
+no / unknown coupon,16003,4452
+</script>
+<script type="text/csv" id="q5">
+device,visited,viewed_item,added_to_cart,began_checkout,added_shipping,added_payment,purchased
+desktop,157079,36323,7384,5665,5663,3352,2541
+mobile,107981,24810,5142,3968,3969,2387,1851
+tablet,6175,1443,276,219,219,134,97
+</script>
+<script type="text/csv" id="q6">
+week_start,began_checkout,added_shipping,added_payment,purchased
+2020-10-26,91,91,26,13
+2020-11-02,841,840,361,242
+2020-11-09,1000,1000,494,325
+2020-11-16,987,987,519,364
+2020-11-23,1197,1196,657,497
+2020-11-30,1303,1303,754,573
+2020-12-07,1453,1453,917,737
+2020-12-14,910,911,674,524
+2020-12-21,397,397,293,230
+2020-12-28,248,248,182,136
+2021-01-04,324,324,216,161
+2021-01-11,428,428,313,224
+2021-01-18,615,615,469,367
+2021-01-25,540,540,400,306
+</script>
+<script type="text/csv" id="q7">
+country,began_checkout,added_shipping,added_payment,purchased
+United States,4310,4309,2516,1942
+India,878,878,524,406
+Canada,764,764,465,355
+United Kingdom,297,297,170,137
+Spain,196,196,108,84
+France,187,187,119,93
+Germany,166,166,102,74
+China,157,157,79,68
+Taiwan,150,150,98,72
+Singapore,130,130,73,51
+Japan,129,129,82,68
+Italy,126,126,61,50
+South Korea,122,122,67,50
+Netherlands,118,118,69,56
+Brazil,110,110,62,49
+</script>
+<script type="text/csv" id="q8">
+medium,began_checkout,added_shipping,added_payment,purchased
+organic,3298,3298,1858,1323
+(none),2430,2429,1438,1054
+referral,2099,2100,1394,1026
+<Other>,1368,1368,711,499
+(data deleted),1141,1141,922,688
+cpc,390,389,215,152
+</script>
+
+<script src="d3.v7.min.js"></script>
+<script>
+(function () {
+  const csv = (id) => d3.csvParse(document.getElementById(id).textContent.trim());
+  const D = {q1: csv('q1'), q2: csv('q2'), q5: csv('q5'), q6: csv('q6'), q7: csv('q7'), q8: csv('q8')};
+  const fmt = (v) => (v == null || isNaN(v)) ? '—' : d3.format('.1f')(v);
+  const r1 = (x) => Math.round(x * 1000) / 10;
+  const users = (name) => Number((D.q1.find((r) => r.event_name === name) || {}).users);
+
+  // Stall rate with 95% Wilson interval on the share who reached payment, flipped.
+  const rates = (rows, labelKey) => rows.map((r) => {
+    const z = 1.96, n = Number(r.added_shipping), k = Number(r.added_payment), p = k / n;
+    const den = 1 + z * z / n, c = (p + z * z / (2 * n)) / den;
+    const h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den;
+    return {label: r[labelKey], n, paid: k, stall: r1(1 - p), lo: r1(1 - (c + h)), hi: r1(1 - (c - h))};
+  });
+
+  const overall = r1(1 - users('add_payment_info') / users('add_shipping_info'));
+  const weekly = rates(D.q6.filter((r) => r.week_start !== '2020-10-26'), 'week_start').map((r) => ({...r, week: r.label}));
+  const device = rates(D.q5, 'device');
+  const country = rates(D.q7, 'country');
+  const medium = rates(D.q8, 'medium');
+
+  // A/B test sample size: two-sided alpha 0.05, power 0.8, 10% relative lift.
+  const ab = (() => {
+    const cart = users('add_to_cart'), buy = users('purchase'), view = users('view_item');
+    const p1 = buy / cart, p2 = p1 * 1.10, pb = (p1 + p2) / 2, za = 1.959964, zb = 0.841621;
+    const n = Math.ceil(Math.pow(za * Math.sqrt(2 * pb * (1 - pb)) + zb * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2)), 2) / Math.pow(p2 - p1, 2));
+    const perWeek = cart / (92 / 7), t = (x) => Math.round(x * 10) / 10;
+    return [{plan: 'main', baseline: t(p1 * 100), target: t(p2 * 100), cart_rate: t(cart / view * 100), per_arm: n, per_week: Math.round(perWeek), weeks: t(2 * n / perWeek)}];
+  })();
+
+  const S = {q1: D.q1, q2: D.q2, weekly, device, country, medium, ab};
+  document.querySelector('[data-calc="overall"]').textContent = fmt(overall);
+  document.querySelectorAll('[data-val]').forEach((el) => {
+    const [src, field, where] = el.getAttribute('data-val').split('|');
+    const i = where.indexOf('='), k = where.slice(0, i), v = where.slice(i + 1);
+    const row = S[src].find((r) => String(r[k]) === v);
+    if (!row) return;
+    const x = Number(row[field]);
+    const counts = ['users', 'transactions', 'per_arm', 'per_week'];
+    el.textContent = counts.includes(field) ? d3.format(',')(x) : fmt(x);
+  });
+
+  const col = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2f6fb5';
+
+  const makeTip = (el) => {
+    const tip = document.createElement('div');
+    tip.className = 'cs-tip'; tip.hidden = true; el.appendChild(tip);
+    return {
+      show(lines, x, y) {
+        tip.replaceChildren(...lines.map((t, i) => { const s = document.createElement('div'); s.textContent = t; if (i === 0) s.style.fontWeight = '600'; return s; }));
+        tip.hidden = false;
+        const w = tip.offsetWidth, W = el.clientWidth;
+        tip.style.left = Math.max(0, Math.min(W - w, x - w / 2)) + 'px';
+        tip.style.top = Math.max(0, y - tip.offsetHeight - 10) + 'px';
+      },
+      hide() { tip.hidden = true; }
+    };
+  };
+
+  function weeklyChart() {
+    const el = document.getElementById('weekly-chart');
+    el.replaceChildren();
+    const rows = weekly.map((r) => ({...r, date: d3.utcParse('%Y-%m-%d')(r.week)}));
+    const W = Math.max(280, el.clientWidth), H = 260, m = {t: 12, r: 16, b: 28, l: 40};
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.date)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, 70]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Line chart of weekly stall rate, falling from about 57% in early November to about 26% in mid December and staying near 25% through January.');
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'))
+      .call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(W < 500 ? 4 : 7).tickFormat(d3.utcFormat('%b %-d')));
+    svg.append('path').datum(rows)
+      .attr('d', d3.area().x((r) => x(r.date)).y0((r) => y(r.lo)).y1((r) => y(r.hi)))
+      .style('fill', col).style('opacity', 0.15);
+    svg.append('path').datum(rows)
+      .attr('d', d3.line().x((r) => x(r.date)).y((r) => y(r.stall)))
+      .style('fill', 'none').style('stroke', col).style('stroke-width', 2);
+    svg.selectAll('circle.pt').data(rows).join('circle').attr('class', 'pt')
+      .attr('cx', (r) => x(r.date)).attr('cy', (r) => y(r.stall)).attr('r', 4)
+      .style('fill', col).style('stroke', 'var(--panel)').style('stroke-width', 2);
+    const tip = makeTip(el), f = d3.utcFormat('%b %-d, %Y');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const r = rows.reduce((a, b) => Math.abs(x(b.date) - px) < Math.abs(x(a.date) - px) ? b : a);
+        const s = el.clientWidth / W;
+        tip.show(['Week of ' + f(r.date), 'Stall rate ' + fmt(r.stall) + '%', '95% interval ' + fmt(r.lo) + '–' + fmt(r.hi) + '%', d3.format(',')(r.n) + ' shoppers at shipping'], x(r.date) * s, y(r.stall) * s);
+      })
+      .on('pointerleave', () => tip.hide());
+  }
+
+  function dotChart(id, rows, what) {
+    const el = document.getElementById(id);
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth), rowH = 28, m = {t: 8, r: 20, b: 28};
+    const H = m.t + m.b + rows.length * rowH;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Dot chart of stall rate by ' + what + ' with 95% intervals.');
+    const labels = svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('y', (r, i) => m.t + i * rowH + rowH / 2).attr('dy', '0.35em').text((r) => r.label);
+    let lw = 0; labels.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    const l = Math.min(W * 0.4, lw + 12);
+    labels.attr('x', l - 10).attr('text-anchor', 'end');
+    const x = d3.scaleLinear().domain([0, 60]).range([l, W - m.r]);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(W < 500 ? 4 : 6).tickFormat((v) => v + '%'));
+    svg.append('line').attr('x1', x(overall)).attr('x2', x(overall)).attr('y1', m.t).attr('y2', H - m.b)
+      .style('stroke', 'var(--ref)').style('stroke-dasharray', '4 3');
+    const g = svg.append('g').selectAll('g').data(rows).join('g')
+      .attr('transform', (r, i) => `translate(0,${m.t + i * rowH + rowH / 2})`);
+    g.append('line').attr('x1', (r) => x(r.lo)).attr('x2', (r) => x(r.hi)).style('stroke', col).style('stroke-width', 2).style('opacity', 0.45);
+    g.append('circle').attr('cx', (r) => x(r.stall)).attr('r', 5).style('fill', col).style('stroke', 'var(--panel)').style('stroke-width', 2);
+    const tip = makeTip(el);
+    g.append('rect').attr('x', 0).attr('y', -rowH / 2).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+      .on('pointerenter', (ev, r) => {
+        const i = rows.indexOf(r), s = el.clientWidth / W;
+        tip.show([r.label, 'Stall rate ' + fmt(r.stall) + '%', '95% interval ' + fmt(r.lo) + '–' + fmt(r.hi) + '%', d3.format(',')(r.n) + ' shoppers at shipping'], x(r.stall) * s, (m.t + i * rowH) * s);
+      })
+      .on('pointerleave', () => tip.hide());
+  }
+
+  function drawAll() {
+    weeklyChart();
+    dotChart('device-chart', device, 'device');
+    dotChart('country-chart', country, 'country');
+    dotChart('medium-chart', medium, 'traffic source');
+  }
+  drawAll();
+  let lastW = window.innerWidth, t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawAll(); } }, 150); });
+})();
+</script>
+</body>
+</html>
