@@ -1,6 +1,6 @@
 # Why do shoppers stall at checkout?
 
-**By Venkata Varshini Chilukamarri** · [LinkedIn](https://www.linkedin.com/in/venkata-varshini-chilukamarri/) · [venkatavarshinic@gmail.com](mailto:venkatavarshinic@gmail.com)
+**By Venkata Varshini Chilukamarri** · [LinkedIn](https://www.linkedin.com/in/venkata-varshini-chilukamarri-62b1782b7/) · [venkatavarshinic@gmail.com](mailto:venkatavarshinic@gmail.com)
 
 A SQL data study of three months of Google Merchandise Store analytics (Nov 2020 to Jan 2021), using Google's public GA4 sample dataset in BigQuery.
 
